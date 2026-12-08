@@ -6,6 +6,7 @@ export default {
     orders: '注文',
     finance: '財務',
     demandForecast: '需要予測',
+    restocking: '補充',
     companyName: '触媒コンポーネンツ',
     subtitle: '在庫管理システム'
   },
@@ -106,12 +107,14 @@ export default {
     title: '注文',
     description: '顧客注文の表示と管理',
     allOrders: 'すべての注文',
+    submittedOrders: '提出済み注文',
     totalOrders: '総注文数',
     totalRevenue: '総収益',
     avgOrderValue: '平均注文額',
     onTimeDelivery: '定時配達',
     itemsCount: '{count}件',
     quantity: '数量',
+    days: '日',
     table: {
       orderNumber: '注文番号',
       orderId: '注文ID',
@@ -125,7 +128,8 @@ export default {
       totalValue: '合計金額',
       status: 'ステータス',
       expectedDelivery: '予定配達日',
-      actualDelivery: '実際の配達日'
+      actualDelivery: '実際の配達日',
+      leadTime: 'リードタイム'
     }
   },
 
@@ -185,6 +189,32 @@ export default {
       change: '変化',
       trend: 'トレンド',
       period: '期間'
+    }
+  },
+
+  // Restocking
+  restocking: {
+    title: '在庫補充の推奨',
+    description: '予算内で需要予測に基づく補充注文を作成',
+    budgetAllocation: '予算配分',
+    availableBudget: '利用可能な予算',
+    itemsRecommended: '推奨品目数',
+    totalUnits: '総数量',
+    budgetUtilized: '使用予算',
+    setBudget: '補充推奨を表示するには、予算を¥0以上に設定してください',
+    noRecommendations: '補充推奨はありません。すべての品目は十分に在庫があるか、価格データがありません。',
+    recommendations: '補充推奨',
+    placeOrder: '注文する',
+    submitting: '送信中...',
+    orderPlaced: '注文 #{orderNumber} が正常に発注されました！注文画面にリダイレクトしています...',
+    total: '合計',
+    table: {
+      sku: 'SKU',
+      itemName: '品目名',
+      demandGap: '需要ギャップ',
+      quantityToOrder: '注文数量',
+      unitPrice: '単価',
+      subtotal: '小計'
     }
   },
 

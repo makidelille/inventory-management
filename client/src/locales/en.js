@@ -6,6 +6,7 @@ export default {
     orders: 'Orders',
     finance: 'Finance',
     demandForecast: 'Demand Forecast',
+    restocking: 'Restocking',
     companyName: 'Catalyst Components',
     subtitle: 'Inventory Management System'
   },
@@ -106,12 +107,14 @@ export default {
     title: 'Orders',
     description: 'View and manage customer orders',
     allOrders: 'All Orders',
+    submittedOrders: 'Submitted Orders',
     totalOrders: 'Total Orders',
     totalRevenue: 'Total Revenue',
     avgOrderValue: 'Avg Order Value',
     onTimeDelivery: 'On-Time Delivery',
     itemsCount: '{count} items',
     quantity: 'Qty',
+    days: 'days',
     table: {
       orderNumber: 'Order Number',
       orderId: 'Order ID',
@@ -125,7 +128,8 @@ export default {
       totalValue: 'Total Value',
       status: 'Status',
       expectedDelivery: 'Expected Delivery',
-      actualDelivery: 'Actual Delivery'
+      actualDelivery: 'Actual Delivery',
+      leadTime: 'Lead Time'
     }
   },
 
@@ -185,6 +189,32 @@ export default {
       change: 'Change',
       trend: 'Trend',
       period: 'Period'
+    }
+  },
+
+  // Restocking
+  restocking: {
+    title: 'Restocking Recommendations',
+    description: 'Create restocking orders based on demand forecasts within budget',
+    budgetAllocation: 'Budget Allocation',
+    availableBudget: 'Available Budget',
+    itemsRecommended: 'Items Recommended',
+    totalUnits: 'Total Units',
+    budgetUtilized: 'Budget Utilized',
+    setBudget: 'Set a budget above $0 to see restocking recommendations',
+    noRecommendations: 'No restocking recommendations available. All items are adequately stocked or no pricing data is available.',
+    recommendations: 'Restocking Recommendations',
+    placeOrder: 'Place Order',
+    submitting: 'Submitting...',
+    orderPlaced: 'Order #{orderNumber} placed successfully! Redirecting to orders...',
+    total: 'Total',
+    table: {
+      sku: 'SKU',
+      itemName: 'Item Name',
+      demandGap: 'Demand Gap',
+      quantityToOrder: 'Quantity to Order',
+      unitPrice: 'Unit Price',
+      subtotal: 'Subtotal'
     }
   },
 
