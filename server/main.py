@@ -2,6 +2,8 @@ from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from typing import List, Optional
 from pydantic import BaseModel
+from datetime import datetime, timedelta
+import uuid
 from mock_data import inventory_items, orders, demand_forecasts, backlog_items, spending_summary, monthly_spending, category_spending, recent_transactions, purchase_orders
 
 app = FastAPI(title="Factory Inventory Management System")
@@ -120,6 +122,12 @@ class CreatePurchaseOrderRequest(BaseModel):
     expected_delivery_date: str
     notes: Optional[str] = None
 
+class CreateOrderRequest(BaseModel):
+    customer: str
+    items: List[dict]
+    warehouse: str
+    category: Optional[str] = "Mixed"
+
 # API endpoints
 @app.get("/")
 def root():
@@ -165,6 +173,37 @@ def get_order(order_id: str):
 def get_demand_forecasts():
     """Get demand forecasts"""
     return demand_forecasts
+
+@app.get("/api/pricing")
+def get_pricing():
+    """
+    Calculate average unit price per SKU from order history.
+    Returns list of objects with sku and avg_unit_price.
+    """
+    # Aggregate pricing data from all orders
+    sku_prices = {}  # {sku: [price1, price2, ...]}
+
+    for order in orders:
+        for item in order.get('items', []):
+            sku = item.get('sku')
+            unit_price = item.get('unit_price')
+
+            if sku and unit_price is not None:
+                if sku not in sku_prices:
+                    sku_prices[sku] = []
+                sku_prices[sku].append(unit_price)
+
+    # Calculate averages
+    pricing_data = []
+    for sku, prices in sku_prices.items():
+        avg_price = round(sum(prices) / len(prices), 2)
+        pricing_data.append({
+            'sku': sku,
+            'avg_unit_price': avg_price,
+            'sample_count': len(prices)
+        })
+
+    return pricing_data
 
 @app.get("/api/backlog", response_model=List[BacklogItem])
 def get_backlog():
@@ -303,6 +342,60 @@ def get_monthly_trends():
     result = list(months.values())
     result.sort(key=lambda x: x['month'])
     return result
+
+@app.post("/api/orders", response_model=Order)
+def create_order(order_request: CreateOrderRequest):
+    """
+    Create a new order (restocking or otherwise).
+    Generates order number, calculates dates, and adds to orders list.
+    """
+    # Generate new order ID
+    new_order_id = str(uuid.uuid4())
+
+    # Find highest existing order number for 2026
+    # Note: Using 2026 to ensure new orders are distinguishable from existing 2025 data
+    max_order_num = 0
+    for order in orders:
+        order_num = order.get('order_number', '')
+        if order_num.startswith('ORD-2026-'):
+            try:
+                num = int(order_num.split('-')[-1])
+                max_order_num = max(max_order_num, num)
+            except ValueError:
+                continue
+
+    new_order_number = f"ORD-2026-{str(max_order_num + 1).zfill(4)}"
+
+    # Calculate dates
+    order_date = datetime.now()
+    lead_time_days = 12  # Average of 10-14 days
+    expected_delivery = order_date + timedelta(days=lead_time_days)
+
+    # Calculate total value
+    total_value = sum(
+        item['quantity'] * item['unit_price']
+        for item in order_request.items
+    )
+
+    # Create new order object
+    new_order = {
+        "id": new_order_id,
+        "order_number": new_order_number,
+        "customer": order_request.customer,
+        "items": order_request.items,
+        "status": "Processing",
+        "warehouse": order_request.warehouse,
+        "category": order_request.category,
+        "order_date": order_date.strftime("%Y-%m-%dT%H:%M:%S"),
+        "expected_delivery": expected_delivery.strftime("%Y-%m-%dT%H:%M:%S"),
+        "total_value": round(total_value, 2),
+        "actual_delivery": None
+    }
+
+    # Add to orders list (in-memory, doesn't persist)
+    orders.insert(0, new_order)  # Add at beginning for most recent first
+
+    return new_order
 
 if __name__ == "__main__":
     import uvicorn
